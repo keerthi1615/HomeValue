@@ -18,6 +18,7 @@ import {
   ListRecommendationCategoriesResponse,
   ListTopRecommendationsResponse,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
@@ -99,7 +100,7 @@ router.get("/recommendations/:id", async (req, res): Promise<void> => {
   res.json(GetRecommendationResponse.parse(row));
 });
 
-router.post("/recommendations", async (req, res): Promise<void> => {
+router.post("/recommendations", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateRecommendationBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -118,7 +119,7 @@ router.post("/recommendations", async (req, res): Promise<void> => {
   res.status(201).json(GetRecommendationResponse.parse(row));
 });
 
-router.patch("/recommendations/:id", async (req, res): Promise<void> => {
+router.patch("/recommendations/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = UpdateRecommendationParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -144,7 +145,7 @@ router.patch("/recommendations/:id", async (req, res): Promise<void> => {
   res.json(UpdateRecommendationResponse.parse(row));
 });
 
-router.delete("/recommendations/:id", async (req, res): Promise<void> => {
+router.delete("/recommendations/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteRecommendationParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

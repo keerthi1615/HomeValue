@@ -2,7 +2,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useLocation } from "wouter";
-import { useCreateProperty } from "@workspace/api-client-react";
+import { useCreateProperty, getListMyPropertiesQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect } from "react";
 import { Navbar } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -31,12 +34,14 @@ export default function SubmitProperty() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const createProperty = useCreateProperty();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      ownerName: "",
-      contactEmail: "",
+      ownerName: user?.name || "",
+      contactEmail: user?.email || "",
       city: "",
       locality: "",
       propertyType: "",
@@ -50,6 +55,13 @@ export default function SubmitProperty() {
     }
   });
 
+  useEffect(() => {
+    if (user) {
+      form.setValue("ownerName", user.name);
+      form.setValue("contactEmail", user.email);
+    }
+  }, [user, form]);
+
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     createProperty.mutate({ data: values }, {
       onSuccess: (data) => {
@@ -57,9 +69,10 @@ export default function SubmitProperty() {
           title: "Report Generating",
           description: "We are analyzing your property details.",
         });
+        queryClient.invalidateQueries({ queryKey: getListMyPropertiesQueryKey() });
         setLocation(`/properties/${data.id}`);
       },
-      onError: (err) => {
+      onError: (err: any) => {
         toast({
           variant: "destructive",
           title: "Submission failed",

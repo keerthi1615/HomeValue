@@ -16,6 +16,77 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
+ * @summary Register a new account
+ */
+export const SignupBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+  name: zod.string(),
+  role: zod.enum(["user", "admin"]).optional(),
+});
+
+/**
+ * @summary Sign in to an existing account
+ */
+export const LoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string(),
+  role: zod.enum(["user", "admin"]),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Sign out of the current session
+ */
+export const LogoutResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetMeResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.number(),
+      email: zod.string(),
+      name: zod.string(),
+      role: zod.enum(["user", "admin"]),
+      createdAt: zod.coerce.date(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary List properties belonging to the current user
+ */
+export const ListMyPropertiesResponseItem = zod.object({
+  id: zod.number(),
+  ownerName: zod.string(),
+  contactEmail: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  propertyType: zod.string(),
+  bhkConfig: zod.string(),
+  carpetAreaSqft: zod.number(),
+  ageYears: zod.number(),
+  currentValueLakhs: zod.number(),
+  renovationBudgetLakhs: zod.number(),
+  primaryGoal: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["new", "in_review", "completed"]),
+  createdAt: zod.coerce.date(),
+});
+export const ListMyPropertiesResponse = zod.array(ListMyPropertiesResponseItem);
+
+/**
  * @summary List all recommendations
  */
 export const ListRecommendationsQueryParams = zod.object({

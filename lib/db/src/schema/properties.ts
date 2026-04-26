@@ -7,9 +7,13 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { usersTable } from "./users";
 
 export const propertiesTable = pgTable("properties", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => usersTable.id, {
+    onDelete: "set null",
+  }),
   ownerName: text("owner_name").notNull(),
   contactEmail: text("contact_email").notNull(),
   city: text("city").notNull(),

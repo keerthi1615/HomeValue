@@ -1,33 +1,78 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { Home, LayoutDashboard, List, PlusCircle, Building } from "lucide-react";
+import { Home, LayoutDashboard, List, PlusCircle, Building, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useLogout, getGetMeQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function Navbar() {
-  const [location] = useLocation();
-  const isAdmin = location.startsWith('/admin');
+  const [location, setLocation] = useLocation();
+  const isAdminPage = location.startsWith('/admin');
+  const { user, isAuthenticated, isAdmin, refresh } = useAuth();
+  const logout = useLogout();
+  const queryClient = useQueryClient();
+
+  const handleLogout = () => {
+    logout.mutate(undefined, {
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+        await refresh();
+        setLocation("/");
+      }
+    });
+  };
 
   return (
     <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
       <div className="container max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 text-primary font-serif font-bold text-xl hover:opacity-90 transition-opacity">
           <Home className="h-6 w-6" />
-          <span>Aangan</span>
+          <span>HomeValue</span>
         </Link>
         
         <div className="flex items-center gap-6 text-sm font-medium">
-          {!isAdmin ? (
+          {!isAdminPage ? (
             <>
               <Link href="/recommendations" className={cn("hover:text-primary transition-colors", location.startsWith("/recommendations") ? "text-primary" : "text-muted-foreground")}>
                 Browse Ideas
               </Link>
-              <Link href="/submit" className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors shadow-sm">
-                Get My Report
-              </Link>
+              
+              {!isAuthenticated ? (
+                <>
+                  <Link href="/login" className="text-muted-foreground hover:text-primary transition-colors">
+                    Log in
+                  </Link>
+                  <Link href="/signup" className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors shadow-sm">
+                    Sign up
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {isAdmin && (
+                    <Link href="/admin" className="text-muted-foreground hover:text-primary transition-colors">
+                      Admin
+                    </Link>
+                  )}
+                  <span className="text-muted-foreground hidden sm:inline-block">Hi, {user?.name}</span>
+                  <Link href="/dashboard" className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors shadow-sm">
+                    My Dashboard
+                  </Link>
+                  <button onClick={handleLogout} className="text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1">
+                    <LogOut className="w-4 h-4" /> <span className="hidden sm:inline">Sign out</span>
+                  </button>
+                </>
+              )}
             </>
           ) : (
-            <Link href="/" className="text-muted-foreground hover:text-primary transition-colors">
-              Exit Admin
-            </Link>
+            <>
+              <span className="text-muted-foreground">Admin: {user?.name}</span>
+              <Link href="/dashboard" className="text-muted-foreground hover:text-primary transition-colors">
+                Exit Admin
+              </Link>
+              <button onClick={handleLogout} className="text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1">
+                <LogOut className="w-4 h-4" /> <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </>
           )}
         </div>
       </div>

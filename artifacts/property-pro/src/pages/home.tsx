@@ -177,7 +177,7 @@ export default function Home() {
         <div className="container max-w-6xl mx-auto px-4 flex flex-col items-center">
           <div className="flex items-center gap-2 text-foreground font-serif font-bold text-xl mb-6 opacity-80">
             <HomeIcon className="h-6 w-6 text-primary" />
-            <span>Aangan</span>
+            <span>HomeValue</span>
           </div>
           <p className="mb-6 max-w-md">Helping Indian homeowners make smart, data-driven decisions to improve their property's value.</p>
           <div className="flex gap-6 text-sm">

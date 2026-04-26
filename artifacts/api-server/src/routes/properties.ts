@@ -17,48 +17,74 @@ import {
   GetPropertyResponse,
   UpdatePropertyResponse,
   GetPropertyRecommendationsResponse,
+  ListMyPropertiesResponse,
 } from "@workspace/api-zod";
+import { requireAdmin, requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
-router.get("/properties", async (req, res): Promise<void> => {
-  const params = ListPropertiesQueryParams.safeParse(req.query);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
-  }
+router.get(
+  "/properties",
+  requireAdmin,
+  async (req, res): Promise<void> => {
+    const params = ListPropertiesQueryParams.safeParse(req.query);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
 
-  const rows = await db
-    .select()
-    .from(propertiesTable)
-    .where(
-      params.data.status
-        ? eq(propertiesTable.status, params.data.status)
-        : undefined,
-    )
-    .orderBy(desc(propertiesTable.createdAt));
+    const rows = await db
+      .select()
+      .from(propertiesTable)
+      .where(
+        params.data.status
+          ? eq(propertiesTable.status, params.data.status)
+          : undefined,
+      )
+      .orderBy(desc(propertiesTable.createdAt));
 
-  res.json(ListPropertiesResponse.parse(rows));
-});
+    res.json(ListPropertiesResponse.parse(rows));
+  },
+);
 
-router.post("/properties", async (req, res): Promise<void> => {
-  const parsed = CreatePropertyBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+router.get(
+  "/properties/mine",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = req.user!.userId;
+    const rows = await db
+      .select()
+      .from(propertiesTable)
+      .where(eq(propertiesTable.userId, userId))
+      .orderBy(desc(propertiesTable.createdAt));
+    res.json(ListMyPropertiesResponse.parse(rows));
+  },
+);
 
-  const [row] = await db
-    .insert(propertiesTable)
-    .values({
-      ...parsed.data,
-      notes: parsed.data.notes ?? null,
-      status: "new",
-    })
-    .returning();
+router.post(
+  "/properties",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const parsed = CreatePropertyBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
 
-  res.status(201).json(GetPropertyResponse.parse(row));
-});
+    const userId = req.user!.userId;
+    const [row] = await db
+      .insert(propertiesTable)
+      .values({
+        ...parsed.data,
+        userId,
+        notes: parsed.data.notes ?? null,
+        status: "new",
+      })
+      .returning();
+
+    res.status(201).json(GetPropertyResponse.parse(row));
+  },
+);
 
 router.get("/properties/:id", async (req, res): Promise<void> => {
   const params = GetPropertyParams.safeParse(req.params);
@@ -77,54 +103,73 @@ router.get("/properties/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  // Owners and admins can view; otherwise reject.
+  const me = req.user;
+  if (!me) {
+    res.status(401).json({ error: "Authentication required" });
+    return;
+  }
+  if (me.role !== "admin" && row.userId !== me.userId) {
+    res.status(403).json({ error: "You do not have access to this property." });
+    return;
+  }
+
   res.json(GetPropertyResponse.parse(row));
 });
 
-router.patch("/properties/:id", async (req, res): Promise<void> => {
-  const params = UpdatePropertyParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
-  }
-  const parsed = UpdatePropertyBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+router.patch(
+  "/properties/:id",
+  requireAdmin,
+  async (req, res): Promise<void> => {
+    const params = UpdatePropertyParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const parsed = UpdatePropertyBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
 
-  const [row] = await db
-    .update(propertiesTable)
-    .set(parsed.data)
-    .where(eq(propertiesTable.id, params.data.id))
-    .returning();
+    const [row] = await db
+      .update(propertiesTable)
+      .set(parsed.data)
+      .where(eq(propertiesTable.id, params.data.id))
+      .returning();
 
-  if (!row) {
-    res.status(404).json({ error: "Property not found" });
-    return;
-  }
+    if (!row) {
+      res.status(404).json({ error: "Property not found" });
+      return;
+    }
 
-  res.json(UpdatePropertyResponse.parse(row));
-});
+    res.json(UpdatePropertyResponse.parse(row));
+  },
+);
 
-router.delete("/properties/:id", async (req, res): Promise<void> => {
-  const params = DeletePropertyParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
-  }
+router.delete(
+  "/properties/:id",
+  requireAdmin,
+  async (req, res): Promise<void> => {
+    const params = DeletePropertyParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
 
-  const [row] = await db
-    .delete(propertiesTable)
-    .where(eq(propertiesTable.id, params.data.id))
-    .returning();
+    const [row] = await db
+      .delete(propertiesTable)
+      .where(eq(propertiesTable.id, params.data.id))
+      .returning();
 
-  if (!row) {
-    res.status(404).json({ error: "Property not found" });
-    return;
-  }
+    if (!row) {
+      res.status(404).json({ error: "Property not found" });
+      return;
+    }
 
-  res.sendStatus(204);
-});
+    res.sendStatus(204);
+  },
+);
 
 router.get(
   "/properties/:id/recommendations",
@@ -145,9 +190,18 @@ router.get(
       return;
     }
 
-    // Personalized matching:
-    // 1. property type fits in recommendation's propertyTypes (or rec applies to "any")
-    // 2. minimum cost fits in renovation budget (in rupees)
+    const me = req.user;
+    if (!me) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    if (me.role !== "admin" && property.userId !== me.userId) {
+      res
+        .status(403)
+        .json({ error: "You do not have access to this property report." });
+      return;
+    }
+
     const budgetRupees = property.renovationBudgetLakhs * 100_000;
 
     const matches = await db
@@ -166,7 +220,6 @@ router.get(
         desc(recommendationsTable.valueUpliftPercent),
       );
 
-    // Greedy selection by ROI within total budget
     let remaining = budgetRupees;
     const selected: typeof matches = [];
     let totalCost = 0;
@@ -182,7 +235,6 @@ router.get(
       if (selected.length >= 8) break;
     }
 
-    // Fallback: if budget too small, still surface the cheapest 3 best-ROI items
     if (selected.length === 0 && matches.length > 0) {
       const top = matches.slice(0, 3);
       for (const rec of top) {
@@ -208,7 +260,6 @@ router.get(
       }),
     );
 
-    // Avoid unused import warning when the ID list path is not used
     void inArray;
   },
 );

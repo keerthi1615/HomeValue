@@ -13,6 +13,49 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface OkResponse {
+  ok: boolean;
+}
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];
+
+export const UserRole = {
+  user: "user",
+  admin: "admin",
+} as const;
+
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+  role: UserRole;
+  createdAt: string;
+}
+
+export interface MeResponse {
+  user: User | null;
+}
+
+export type SignupInputRole =
+  (typeof SignupInputRole)[keyof typeof SignupInputRole];
+
+export const SignupInputRole = {
+  user: "user",
+  admin: "admin",
+} as const;
+
+export interface SignupInput {
+  email: string;
+  password: string;
+  name: string;
+  role?: SignupInputRole;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
 export type RecommendationDifficulty =
   (typeof RecommendationDifficulty)[keyof typeof RecommendationDifficulty];
 

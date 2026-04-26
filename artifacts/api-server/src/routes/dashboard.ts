@@ -10,10 +10,11 @@ import {
   ListRecentPropertiesQueryParams,
   ListRecentPropertiesResponse,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
-router.get("/dashboard/summary", async (_req, res): Promise<void> => {
+router.get("/dashboard/summary", requireAdmin, async (_req, res): Promise<void> => {
   const [propsCountRow] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(propertiesTable);
@@ -62,7 +63,7 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
   );
 });
 
-router.get("/dashboard/recent-properties", async (req, res): Promise<void> => {
+router.get("/dashboard/recent-properties", requireAdmin, async (req, res): Promise<void> => {
   const params = ListRecentPropertiesQueryParams.safeParse(req.query);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
