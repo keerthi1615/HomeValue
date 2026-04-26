@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "u1zNCzYF89kEQ2AuwXkSm"
+uri = "file://artifacts/property-pro/public/seed/kitchen.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "90IQ0J_9unZGC57jjjXWi"
+uri = "file://artifacts/property-pro/public/seed/lighting.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ZLiEJqA5vtFS8mU5_YkLa"
+uri = "file://artifacts/property-pro/public/seed/bathroom.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Ll1AnHsiHcmAsnTUDShpk"
+uri = "file://artifacts/property-pro/public/seed/layout.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "aUUGKidhkWWtourL76uMX"
+uri = "file://artifacts/property-pro/public/seed/solar.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "2XP0IEV3rzC4jPFNoPiOg"
+uri = "file://artifacts/property-pro/public/seed/paint.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "RtxBVn4Hvle9KwRddwKIk"
+uri = "file://artifacts/property-pro/public/seed/ceiling.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "qli6pWdD4l453s93NJb6z"
+uri = "file://artifacts/property-pro/public/seed/wardrobe.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "01AczTouXqzKYe7LlnP2s"
+uri = "file://artifacts/property-pro/public/seed/balcony.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "AhWnViIJRsOH03s2bpOAn"
+uri = "file://artifacts/property-pro/public/seed/waterproof.png"
+type = "image"
+title = "generated_image"

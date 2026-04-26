@@ -5,18 +5,37 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CategoryCount,
+  CreatePropertyInput,
+  CreateRecommendationInput,
+  DashboardSummary,
+  ErrorResponse,
+  HealthStatus,
+  ListPropertiesParams,
+  ListRecentPropertiesParams,
+  ListRecommendationsParams,
+  ListTopRecommendationsParams,
+  PersonalizedRecommendations,
+  Property,
+  Recommendation,
+  UpdatePropertyInput,
+  UpdateRecommendationInput,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +111,1337 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all recommendations
+ */
+export const getListRecommendationsUrl = (
+  params?: ListRecommendationsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/recommendations?${stringifiedParams}`
+    : `/api/recommendations`;
+};
+
+export const listRecommendations = async (
+  params?: ListRecommendationsParams,
+  options?: RequestInit,
+): Promise<Recommendation[]> => {
+  return customFetch<Recommendation[]>(getListRecommendationsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRecommendationsQueryKey = (
+  params?: ListRecommendationsParams,
+) => {
+  return [`/api/recommendations`, ...(params ? [params] : [])] as const;
+};
+
+export const getListRecommendationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRecommendations>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListRecommendationsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listRecommendations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListRecommendationsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listRecommendations>>
+  > = ({ signal }) =>
+    listRecommendations(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRecommendations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRecommendationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRecommendations>>
+>;
+export type ListRecommendationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all recommendations
+ */
+
+export function useListRecommendations<
+  TData = Awaited<ReturnType<typeof listRecommendations>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListRecommendationsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listRecommendations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRecommendationsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a recommendation (admin)
+ */
+export const getCreateRecommendationUrl = () => {
+  return `/api/recommendations`;
+};
+
+export const createRecommendation = async (
+  createRecommendationInput: CreateRecommendationInput,
+  options?: RequestInit,
+): Promise<Recommendation> => {
+  return customFetch<Recommendation>(getCreateRecommendationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createRecommendationInput),
+  });
+};
+
+export const getCreateRecommendationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRecommendation>>,
+    TError,
+    { data: BodyType<CreateRecommendationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createRecommendation>>,
+  TError,
+  { data: BodyType<CreateRecommendationInput> },
+  TContext
+> => {
+  const mutationKey = ["createRecommendation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createRecommendation>>,
+    { data: BodyType<CreateRecommendationInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createRecommendation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateRecommendationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createRecommendation>>
+>;
+export type CreateRecommendationMutationBody =
+  BodyType<CreateRecommendationInput>;
+export type CreateRecommendationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a recommendation (admin)
+ */
+export const useCreateRecommendation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRecommendation>>,
+    TError,
+    { data: BodyType<CreateRecommendationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createRecommendation>>,
+  TError,
+  { data: BodyType<CreateRecommendationInput> },
+  TContext
+> => {
+  return useMutation(getCreateRecommendationMutationOptions(options));
+};
+
+/**
+ * @summary Get a recommendation by id
+ */
+export const getGetRecommendationUrl = (id: number) => {
+  return `/api/recommendations/${id}`;
+};
+
+export const getRecommendation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Recommendation> => {
+  return customFetch<Recommendation>(getGetRecommendationUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRecommendationQueryKey = (id: number) => {
+  return [`/api/recommendations/${id}`] as const;
+};
+
+export const getGetRecommendationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRecommendation>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getRecommendation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRecommendationQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getRecommendation>>
+  > = ({ signal }) => getRecommendation(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRecommendation>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRecommendationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRecommendation>>
+>;
+export type GetRecommendationQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a recommendation by id
+ */
+
+export function useGetRecommendation<
+  TData = Awaited<ReturnType<typeof getRecommendation>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getRecommendation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRecommendationQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a recommendation (admin)
+ */
+export const getUpdateRecommendationUrl = (id: number) => {
+  return `/api/recommendations/${id}`;
+};
+
+export const updateRecommendation = async (
+  id: number,
+  updateRecommendationInput: UpdateRecommendationInput,
+  options?: RequestInit,
+): Promise<Recommendation> => {
+  return customFetch<Recommendation>(getUpdateRecommendationUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateRecommendationInput),
+  });
+};
+
+export const getUpdateRecommendationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRecommendation>>,
+    TError,
+    { id: number; data: BodyType<UpdateRecommendationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateRecommendation>>,
+  TError,
+  { id: number; data: BodyType<UpdateRecommendationInput> },
+  TContext
+> => {
+  const mutationKey = ["updateRecommendation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateRecommendation>>,
+    { id: number; data: BodyType<UpdateRecommendationInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateRecommendation(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateRecommendationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateRecommendation>>
+>;
+export type UpdateRecommendationMutationBody =
+  BodyType<UpdateRecommendationInput>;
+export type UpdateRecommendationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a recommendation (admin)
+ */
+export const useUpdateRecommendation = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRecommendation>>,
+    TError,
+    { id: number; data: BodyType<UpdateRecommendationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateRecommendation>>,
+  TError,
+  { id: number; data: BodyType<UpdateRecommendationInput> },
+  TContext
+> => {
+  return useMutation(getUpdateRecommendationMutationOptions(options));
+};
+
+/**
+ * @summary Delete a recommendation (admin)
+ */
+export const getDeleteRecommendationUrl = (id: number) => {
+  return `/api/recommendations/${id}`;
+};
+
+export const deleteRecommendation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteRecommendationUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteRecommendationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteRecommendation>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteRecommendation>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteRecommendation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteRecommendation>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteRecommendation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteRecommendationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteRecommendation>>
+>;
+
+export type DeleteRecommendationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a recommendation (admin)
+ */
+export const useDeleteRecommendation = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteRecommendation>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteRecommendation>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteRecommendationMutationOptions(options));
+};
+
+/**
+ * @summary List categories with counts
+ */
+export const getListRecommendationCategoriesUrl = () => {
+  return `/api/recommendations/categories`;
+};
+
+export const listRecommendationCategories = async (
+  options?: RequestInit,
+): Promise<CategoryCount[]> => {
+  return customFetch<CategoryCount[]>(getListRecommendationCategoriesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRecommendationCategoriesQueryKey = () => {
+  return [`/api/recommendations/categories`] as const;
+};
+
+export const getListRecommendationCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRecommendationCategories>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRecommendationCategories>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListRecommendationCategoriesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listRecommendationCategories>>
+  > = ({ signal }) =>
+    listRecommendationCategories({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRecommendationCategories>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRecommendationCategoriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRecommendationCategories>>
+>;
+export type ListRecommendationCategoriesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List categories with counts
+ */
+
+export function useListRecommendationCategories<
+  TData = Awaited<ReturnType<typeof listRecommendationCategories>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRecommendationCategories>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRecommendationCategoriesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Top recommendations by value impact
+ */
+export const getListTopRecommendationsUrl = (
+  params?: ListTopRecommendationsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/recommendations/top?${stringifiedParams}`
+    : `/api/recommendations/top`;
+};
+
+export const listTopRecommendations = async (
+  params?: ListTopRecommendationsParams,
+  options?: RequestInit,
+): Promise<Recommendation[]> => {
+  return customFetch<Recommendation[]>(getListTopRecommendationsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTopRecommendationsQueryKey = (
+  params?: ListTopRecommendationsParams,
+) => {
+  return [`/api/recommendations/top`, ...(params ? [params] : [])] as const;
+};
+
+export const getListTopRecommendationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTopRecommendations>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListTopRecommendationsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTopRecommendations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListTopRecommendationsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTopRecommendations>>
+  > = ({ signal }) =>
+    listTopRecommendations(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTopRecommendations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTopRecommendationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTopRecommendations>>
+>;
+export type ListTopRecommendationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Top recommendations by value impact
+ */
+
+export function useListTopRecommendations<
+  TData = Awaited<ReturnType<typeof listTopRecommendations>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListTopRecommendationsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTopRecommendations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTopRecommendationsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List submitted properties
+ */
+export const getListPropertiesUrl = (params?: ListPropertiesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/properties?${stringifiedParams}`
+    : `/api/properties`;
+};
+
+export const listProperties = async (
+  params?: ListPropertiesParams,
+  options?: RequestInit,
+): Promise<Property[]> => {
+  return customFetch<Property[]>(getListPropertiesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListPropertiesQueryKey = (params?: ListPropertiesParams) => {
+  return [`/api/properties`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPropertiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listProperties>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListPropertiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProperties>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPropertiesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listProperties>>> = ({
+    signal,
+  }) => listProperties(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listProperties>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListPropertiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listProperties>>
+>;
+export type ListPropertiesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List submitted properties
+ */
+
+export function useListProperties<
+  TData = Awaited<ReturnType<typeof listProperties>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListPropertiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProperties>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListPropertiesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Submit property details for personalized recommendations
+ */
+export const getCreatePropertyUrl = () => {
+  return `/api/properties`;
+};
+
+export const createProperty = async (
+  createPropertyInput: CreatePropertyInput,
+  options?: RequestInit,
+): Promise<Property> => {
+  return customFetch<Property>(getCreatePropertyUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createPropertyInput),
+  });
+};
+
+export const getCreatePropertyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProperty>>,
+    TError,
+    { data: BodyType<CreatePropertyInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProperty>>,
+  TError,
+  { data: BodyType<CreatePropertyInput> },
+  TContext
+> => {
+  const mutationKey = ["createProperty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProperty>>,
+    { data: BodyType<CreatePropertyInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createProperty(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePropertyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProperty>>
+>;
+export type CreatePropertyMutationBody = BodyType<CreatePropertyInput>;
+export type CreatePropertyMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Submit property details for personalized recommendations
+ */
+export const useCreateProperty = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProperty>>,
+    TError,
+    { data: BodyType<CreatePropertyInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProperty>>,
+  TError,
+  { data: BodyType<CreatePropertyInput> },
+  TContext
+> => {
+  return useMutation(getCreatePropertyMutationOptions(options));
+};
+
+/**
+ * @summary Get a property by id
+ */
+export const getGetPropertyUrl = (id: number) => {
+  return `/api/properties/${id}`;
+};
+
+export const getProperty = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Property> => {
+  return customFetch<Property>(getGetPropertyUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPropertyQueryKey = (id: number) => {
+  return [`/api/properties/${id}`] as const;
+};
+
+export const getGetPropertyQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProperty>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProperty>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPropertyQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProperty>>> = ({
+    signal,
+  }) => getProperty(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProperty>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPropertyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProperty>>
+>;
+export type GetPropertyQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a property by id
+ */
+
+export function useGetProperty<
+  TData = Awaited<ReturnType<typeof getProperty>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProperty>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPropertyQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a property listing (admin)
+ */
+export const getUpdatePropertyUrl = (id: number) => {
+  return `/api/properties/${id}`;
+};
+
+export const updateProperty = async (
+  id: number,
+  updatePropertyInput: UpdatePropertyInput,
+  options?: RequestInit,
+): Promise<Property> => {
+  return customFetch<Property>(getUpdatePropertyUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updatePropertyInput),
+  });
+};
+
+export const getUpdatePropertyMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProperty>>,
+    TError,
+    { id: number; data: BodyType<UpdatePropertyInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProperty>>,
+  TError,
+  { id: number; data: BodyType<UpdatePropertyInput> },
+  TContext
+> => {
+  const mutationKey = ["updateProperty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProperty>>,
+    { id: number; data: BodyType<UpdatePropertyInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateProperty(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePropertyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProperty>>
+>;
+export type UpdatePropertyMutationBody = BodyType<UpdatePropertyInput>;
+export type UpdatePropertyMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a property listing (admin)
+ */
+export const useUpdateProperty = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProperty>>,
+    TError,
+    { id: number; data: BodyType<UpdatePropertyInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProperty>>,
+  TError,
+  { id: number; data: BodyType<UpdatePropertyInput> },
+  TContext
+> => {
+  return useMutation(getUpdatePropertyMutationOptions(options));
+};
+
+/**
+ * @summary Delete a property (admin)
+ */
+export const getDeletePropertyUrl = (id: number) => {
+  return `/api/properties/${id}`;
+};
+
+export const deleteProperty = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeletePropertyUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePropertyMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProperty>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProperty>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProperty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProperty>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteProperty(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePropertyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProperty>>
+>;
+
+export type DeletePropertyMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a property (admin)
+ */
+export const useDeleteProperty = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProperty>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProperty>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletePropertyMutationOptions(options));
+};
+
+/**
+ * @summary Get personalized recommendations for a property
+ */
+export const getGetPropertyRecommendationsUrl = (id: number) => {
+  return `/api/properties/${id}/recommendations`;
+};
+
+export const getPropertyRecommendations = async (
+  id: number,
+  options?: RequestInit,
+): Promise<PersonalizedRecommendations> => {
+  return customFetch<PersonalizedRecommendations>(
+    getGetPropertyRecommendationsUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetPropertyRecommendationsQueryKey = (id: number) => {
+  return [`/api/properties/${id}/recommendations`] as const;
+};
+
+export const getGetPropertyRecommendationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPropertyRecommendations>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyRecommendations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPropertyRecommendationsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPropertyRecommendations>>
+  > = ({ signal }) =>
+    getPropertyRecommendations(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPropertyRecommendations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPropertyRecommendationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPropertyRecommendations>>
+>;
+export type GetPropertyRecommendationsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get personalized recommendations for a property
+ */
+
+export function useGetPropertyRecommendations<
+  TData = Awaited<ReturnType<typeof getPropertyRecommendations>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyRecommendations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPropertyRecommendationsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Aggregate dashboard summary
+ */
+export const getGetDashboardSummaryUrl = () => {
+  return `/api/dashboard/summary`;
+};
+
+export const getDashboardSummary = async (
+  options?: RequestInit,
+): Promise<DashboardSummary> => {
+  return customFetch<DashboardSummary>(getGetDashboardSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDashboardSummaryQueryKey = () => {
+  return [`/api/dashboard/summary`] as const;
+};
+
+export const getGetDashboardSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDashboardSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDashboardSummaryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getDashboardSummary>>
+  > = ({ signal }) => getDashboardSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDashboardSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDashboardSummary>>
+>;
+export type GetDashboardSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Aggregate dashboard summary
+ */
+
+export function useGetDashboardSummary<
+  TData = Awaited<ReturnType<typeof getDashboardSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDashboardSummaryQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Recent property submissions
+ */
+export const getListRecentPropertiesUrl = (
+  params?: ListRecentPropertiesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard/recent-properties?${stringifiedParams}`
+    : `/api/dashboard/recent-properties`;
+};
+
+export const listRecentProperties = async (
+  params?: ListRecentPropertiesParams,
+  options?: RequestInit,
+): Promise<Property[]> => {
+  return customFetch<Property[]>(getListRecentPropertiesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRecentPropertiesQueryKey = (
+  params?: ListRecentPropertiesParams,
+) => {
+  return [
+    `/api/dashboard/recent-properties`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListRecentPropertiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRecentProperties>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListRecentPropertiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listRecentProperties>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListRecentPropertiesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listRecentProperties>>
+  > = ({ signal }) =>
+    listRecentProperties(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRecentProperties>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRecentPropertiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRecentProperties>>
+>;
+export type ListRecentPropertiesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Recent property submissions
+ */
+
+export function useListRecentProperties<
+  TData = Awaited<ReturnType<typeof listRecentProperties>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListRecentPropertiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listRecentProperties>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRecentPropertiesQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

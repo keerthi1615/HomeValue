@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: recommendations
+    description: Property improvement recommendations catalog
+  - name: properties
+    description: User-submitted property listings
+  - name: dashboard
+    description: Aggregate insights and summaries
 paths:
   /healthz:
     get:
@@ -24,6 +30,329 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /recommendations:
+    get:
+      operationId: listRecommendations
+      tags: [recommendations]
+      summary: List all recommendations
+      parameters:
+        - in: query
+          name: category
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: maxBudget
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+    post:
+      operationId: createRecommendation
+      tags: [recommendations]
+      summary: Create a recommendation (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecommendationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+  /recommendations/{id}:
+    get:
+      operationId: getRecommendation
+      tags: [recommendations]
+      summary: Get a recommendation by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateRecommendation
+      tags: [recommendations]
+      summary: Update a recommendation (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRecommendationInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteRecommendation
+      tags: [recommendations]
+      summary: Delete a recommendation (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /recommendations/categories:
+    get:
+      operationId: listRecommendationCategories
+      tags: [recommendations]
+      summary: List categories with counts
+      responses:
+        "200":
+          description: Categories with counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryCount"
+
+  /recommendations/top:
+    get:
+      operationId: listTopRecommendations
+      tags: [recommendations]
+      summary: Top recommendations by value impact
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Top recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List submitted properties
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Submit property details for personalized recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a property by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property listing (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePropertyInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /properties/{id}/recommendations:
+    get:
+      operationId: getPropertyRecommendations
+      tags: [properties]
+      summary: Get personalized recommendations for a property
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Personalized recommendations with estimated total cost and value uplift
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalizedRecommendations"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Aggregate dashboard summary
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-properties:
+    get:
+      operationId: listRecentProperties
+      tags: [dashboard]
+      summary: Recent property submissions
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +363,338 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        shortDescription:
+          type: string
+        description:
+          type: string
+        costMin:
+          type: integer
+        costMax:
+          type: integer
+        valueUpliftPercent:
+          type: number
+        difficulty:
+          type: string
+          enum: [easy, moderate, advanced]
+        timeWeeks:
+          type: integer
+        propertyTypes:
+          type: array
+          items:
+            type: string
+        roiScore:
+          type: integer
+        imageUrl:
+          type:
+            - string
+            - "null"
+        isFeatured:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - category
+        - shortDescription
+        - description
+        - costMin
+        - costMax
+        - valueUpliftPercent
+        - difficulty
+        - timeWeeks
+        - propertyTypes
+        - roiScore
+        - isFeatured
+        - createdAt
+
+    CreateRecommendationInput:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        shortDescription:
+          type: string
+        description:
+          type: string
+        costMin:
+          type: integer
+        costMax:
+          type: integer
+        valueUpliftPercent:
+          type: number
+        difficulty:
+          type: string
+          enum: [easy, moderate, advanced]
+        timeWeeks:
+          type: integer
+        propertyTypes:
+          type: array
+          items:
+            type: string
+        roiScore:
+          type: integer
+        imageUrl:
+          type:
+            - string
+            - "null"
+        isFeatured:
+          type: boolean
+      required:
+        - title
+        - category
+        - shortDescription
+        - description
+        - costMin
+        - costMax
+        - valueUpliftPercent
+        - difficulty
+        - timeWeeks
+        - propertyTypes
+        - roiScore
+
+    UpdateRecommendationInput:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        shortDescription:
+          type: string
+        description:
+          type: string
+        costMin:
+          type: integer
+        costMax:
+          type: integer
+        valueUpliftPercent:
+          type: number
+        difficulty:
+          type: string
+          enum: [easy, moderate, advanced]
+        timeWeeks:
+          type: integer
+        propertyTypes:
+          type: array
+          items:
+            type: string
+        roiScore:
+          type: integer
+        imageUrl:
+          type:
+            - string
+            - "null"
+        isFeatured:
+          type: boolean
+
+    Property:
+      type: object
+      properties:
+        id:
+          type: integer
+        ownerName:
+          type: string
+        contactEmail:
+          type: string
+        city:
+          type: string
+        locality:
+          type: string
+        propertyType:
+          type: string
+        bhkConfig:
+          type: string
+        carpetAreaSqft:
+          type: integer
+        ageYears:
+          type: integer
+        currentValueLakhs:
+          type: integer
+        renovationBudgetLakhs:
+          type: integer
+        primaryGoal:
+          type: string
+        notes:
+          type:
+            - string
+            - "null"
+        status:
+          type: string
+          enum: [new, in_review, completed]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - ownerName
+        - contactEmail
+        - city
+        - locality
+        - propertyType
+        - bhkConfig
+        - carpetAreaSqft
+        - ageYears
+        - currentValueLakhs
+        - renovationBudgetLakhs
+        - primaryGoal
+        - status
+        - createdAt
+
+    CreatePropertyInput:
+      type: object
+      properties:
+        ownerName:
+          type: string
+        contactEmail:
+          type: string
+        city:
+          type: string
+        locality:
+          type: string
+        propertyType:
+          type: string
+        bhkConfig:
+          type: string
+        carpetAreaSqft:
+          type: integer
+        ageYears:
+          type: integer
+        currentValueLakhs:
+          type: integer
+        renovationBudgetLakhs:
+          type: integer
+        primaryGoal:
+          type: string
+        notes:
+          type:
+            - string
+            - "null"
+      required:
+        - ownerName
+        - contactEmail
+        - city
+        - locality
+        - propertyType
+        - bhkConfig
+        - carpetAreaSqft
+        - ageYears
+        - currentValueLakhs
+        - renovationBudgetLakhs
+        - primaryGoal
+
+    UpdatePropertyInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [new, in_review, completed]
+        notes:
+          type:
+            - string
+            - "null"
+
+    CategoryCount:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+        averageRoi:
+          type: number
+      required:
+        - category
+        - count
+        - averageRoi
+
+    PersonalizedRecommendations:
+      type: object
+      properties:
+        property:
+          $ref: "#/components/schemas/Property"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+        estimatedTotalCostLakhs:
+          type: number
+        estimatedValueUpliftLakhs:
+          type: number
+        estimatedNewValueLakhs:
+          type: number
+      required:
+        - property
+        - recommendations
+        - estimatedTotalCostLakhs
+        - estimatedValueUpliftLakhs
+        - estimatedNewValueLakhs
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalProperties:
+          type: integer
+        totalRecommendations:
+          type: integer
+        averageBudgetLakhs:
+          type: number
+        averageValueUpliftPercent:
+          type: number
+        propertiesByCity:
+          type: array
+          items:
+            $ref: "#/components/schemas/CityCount"
+        propertiesByStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+      required:
+        - totalProperties
+        - totalRecommendations
+        - averageBudgetLakhs
+        - averageValueUpliftPercent
+        - propertiesByCity
+        - propertiesByStatus
+
+    CityCount:
+      type: object
+      properties:
+        city:
+          type: string
+        count:
+          type: integer
+      required:
+        - city
+        - count
+
+    StatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count

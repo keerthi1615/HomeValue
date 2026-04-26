@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/property-pro/"
+title = "Aangan Property Pro"
+version = "1.0.0"
+id = "artifacts/property-pro"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/property-pro/" ]
+localPort = 25720
+
+[services.development]
+run = "pnpm --filter @workspace/property-pro run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/property-pro", "run", "build" ]
+publicDir = "artifacts/property-pro/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25720"
+BASE_PATH = "/property-pro/"

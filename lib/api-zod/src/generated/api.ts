@@ -14,3 +14,369 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all recommendations
+ */
+export const ListRecommendationsQueryParams = zod.object({
+  category: zod.coerce.string().optional(),
+  maxBudget: zod.coerce.number().optional(),
+});
+
+export const ListRecommendationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  shortDescription: zod.string(),
+  description: zod.string(),
+  costMin: zod.number(),
+  costMax: zod.number(),
+  valueUpliftPercent: zod.number(),
+  difficulty: zod.enum(["easy", "moderate", "advanced"]),
+  timeWeeks: zod.number(),
+  propertyTypes: zod.array(zod.string()),
+  roiScore: zod.number(),
+  imageUrl: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListRecommendationsResponse = zod.array(
+  ListRecommendationsResponseItem,
+);
+
+/**
+ * @summary Create a recommendation (admin)
+ */
+export const CreateRecommendationBody = zod.object({
+  title: zod.string(),
+  category: zod.string(),
+  shortDescription: zod.string(),
+  description: zod.string(),
+  costMin: zod.number(),
+  costMax: zod.number(),
+  valueUpliftPercent: zod.number(),
+  difficulty: zod.enum(["easy", "moderate", "advanced"]),
+  timeWeeks: zod.number(),
+  propertyTypes: zod.array(zod.string()),
+  roiScore: zod.number(),
+  imageUrl: zod.string().nullish(),
+  isFeatured: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get a recommendation by id
+ */
+export const GetRecommendationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetRecommendationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  shortDescription: zod.string(),
+  description: zod.string(),
+  costMin: zod.number(),
+  costMax: zod.number(),
+  valueUpliftPercent: zod.number(),
+  difficulty: zod.enum(["easy", "moderate", "advanced"]),
+  timeWeeks: zod.number(),
+  propertyTypes: zod.array(zod.string()),
+  roiScore: zod.number(),
+  imageUrl: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a recommendation (admin)
+ */
+export const UpdateRecommendationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateRecommendationBody = zod.object({
+  title: zod.string().optional(),
+  category: zod.string().optional(),
+  shortDescription: zod.string().optional(),
+  description: zod.string().optional(),
+  costMin: zod.number().optional(),
+  costMax: zod.number().optional(),
+  valueUpliftPercent: zod.number().optional(),
+  difficulty: zod.enum(["easy", "moderate", "advanced"]).optional(),
+  timeWeeks: zod.number().optional(),
+  propertyTypes: zod.array(zod.string()).optional(),
+  roiScore: zod.number().optional(),
+  imageUrl: zod.string().nullish(),
+  isFeatured: zod.boolean().optional(),
+});
+
+export const UpdateRecommendationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  shortDescription: zod.string(),
+  description: zod.string(),
+  costMin: zod.number(),
+  costMax: zod.number(),
+  valueUpliftPercent: zod.number(),
+  difficulty: zod.enum(["easy", "moderate", "advanced"]),
+  timeWeeks: zod.number(),
+  propertyTypes: zod.array(zod.string()),
+  roiScore: zod.number(),
+  imageUrl: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a recommendation (admin)
+ */
+export const DeleteRecommendationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List categories with counts
+ */
+export const ListRecommendationCategoriesResponseItem = zod.object({
+  category: zod.string(),
+  count: zod.number(),
+  averageRoi: zod.number(),
+});
+export const ListRecommendationCategoriesResponse = zod.array(
+  ListRecommendationCategoriesResponseItem,
+);
+
+/**
+ * @summary Top recommendations by value impact
+ */
+export const ListTopRecommendationsQueryParams = zod.object({
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListTopRecommendationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  shortDescription: zod.string(),
+  description: zod.string(),
+  costMin: zod.number(),
+  costMax: zod.number(),
+  valueUpliftPercent: zod.number(),
+  difficulty: zod.enum(["easy", "moderate", "advanced"]),
+  timeWeeks: zod.number(),
+  propertyTypes: zod.array(zod.string()),
+  roiScore: zod.number(),
+  imageUrl: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListTopRecommendationsResponse = zod.array(
+  ListTopRecommendationsResponseItem,
+);
+
+/**
+ * @summary List submitted properties
+ */
+export const ListPropertiesQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+});
+
+export const ListPropertiesResponseItem = zod.object({
+  id: zod.number(),
+  ownerName: zod.string(),
+  contactEmail: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  propertyType: zod.string(),
+  bhkConfig: zod.string(),
+  carpetAreaSqft: zod.number(),
+  ageYears: zod.number(),
+  currentValueLakhs: zod.number(),
+  renovationBudgetLakhs: zod.number(),
+  primaryGoal: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["new", "in_review", "completed"]),
+  createdAt: zod.coerce.date(),
+});
+export const ListPropertiesResponse = zod.array(ListPropertiesResponseItem);
+
+/**
+ * @summary Submit property details for personalized recommendations
+ */
+export const CreatePropertyBody = zod.object({
+  ownerName: zod.string(),
+  contactEmail: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  propertyType: zod.string(),
+  bhkConfig: zod.string(),
+  carpetAreaSqft: zod.number(),
+  ageYears: zod.number(),
+  currentValueLakhs: zod.number(),
+  renovationBudgetLakhs: zod.number(),
+  primaryGoal: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a property by id
+ */
+export const GetPropertyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPropertyResponse = zod.object({
+  id: zod.number(),
+  ownerName: zod.string(),
+  contactEmail: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  propertyType: zod.string(),
+  bhkConfig: zod.string(),
+  carpetAreaSqft: zod.number(),
+  ageYears: zod.number(),
+  currentValueLakhs: zod.number(),
+  renovationBudgetLakhs: zod.number(),
+  primaryGoal: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["new", "in_review", "completed"]),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a property listing (admin)
+ */
+export const UpdatePropertyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePropertyBody = zod.object({
+  status: zod.enum(["new", "in_review", "completed"]).optional(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdatePropertyResponse = zod.object({
+  id: zod.number(),
+  ownerName: zod.string(),
+  contactEmail: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  propertyType: zod.string(),
+  bhkConfig: zod.string(),
+  carpetAreaSqft: zod.number(),
+  ageYears: zod.number(),
+  currentValueLakhs: zod.number(),
+  renovationBudgetLakhs: zod.number(),
+  primaryGoal: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["new", "in_review", "completed"]),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a property (admin)
+ */
+export const DeletePropertyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Get personalized recommendations for a property
+ */
+export const GetPropertyRecommendationsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPropertyRecommendationsResponse = zod.object({
+  property: zod.object({
+    id: zod.number(),
+    ownerName: zod.string(),
+    contactEmail: zod.string(),
+    city: zod.string(),
+    locality: zod.string(),
+    propertyType: zod.string(),
+    bhkConfig: zod.string(),
+    carpetAreaSqft: zod.number(),
+    ageYears: zod.number(),
+    currentValueLakhs: zod.number(),
+    renovationBudgetLakhs: zod.number(),
+    primaryGoal: zod.string(),
+    notes: zod.string().nullish(),
+    status: zod.enum(["new", "in_review", "completed"]),
+    createdAt: zod.coerce.date(),
+  }),
+  recommendations: zod.array(
+    zod.object({
+      id: zod.number(),
+      title: zod.string(),
+      category: zod.string(),
+      shortDescription: zod.string(),
+      description: zod.string(),
+      costMin: zod.number(),
+      costMax: zod.number(),
+      valueUpliftPercent: zod.number(),
+      difficulty: zod.enum(["easy", "moderate", "advanced"]),
+      timeWeeks: zod.number(),
+      propertyTypes: zod.array(zod.string()),
+      roiScore: zod.number(),
+      imageUrl: zod.string().nullish(),
+      isFeatured: zod.boolean(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  estimatedTotalCostLakhs: zod.number(),
+  estimatedValueUpliftLakhs: zod.number(),
+  estimatedNewValueLakhs: zod.number(),
+});
+
+/**
+ * @summary Aggregate dashboard summary
+ */
+export const GetDashboardSummaryResponse = zod.object({
+  totalProperties: zod.number(),
+  totalRecommendations: zod.number(),
+  averageBudgetLakhs: zod.number(),
+  averageValueUpliftPercent: zod.number(),
+  propertiesByCity: zod.array(
+    zod.object({
+      city: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+  propertiesByStatus: zod.array(
+    zod.object({
+      status: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Recent property submissions
+ */
+export const ListRecentPropertiesQueryParams = zod.object({
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListRecentPropertiesResponseItem = zod.object({
+  id: zod.number(),
+  ownerName: zod.string(),
+  contactEmail: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  propertyType: zod.string(),
+  bhkConfig: zod.string(),
+  carpetAreaSqft: zod.number(),
+  ageYears: zod.number(),
+  currentValueLakhs: zod.number(),
+  renovationBudgetLakhs: zod.number(),
+  primaryGoal: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["new", "in_review", "completed"]),
+  createdAt: zod.coerce.date(),
+});
+export const ListRecentPropertiesResponse = zod.array(
+  ListRecentPropertiesResponseItem,
+);

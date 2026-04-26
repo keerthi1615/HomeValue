@@ -6,4 +6,25 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./categoryCount";
+export * from "./cityCount";
+export * from "./createPropertyInput";
+export * from "./createRecommendationInput";
+export * from "./createRecommendationInputDifficulty";
+export * from "./dashboardSummary";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./listPropertiesParams";
+export * from "./listRecentPropertiesParams";
+export * from "./listRecommendationsParams";
+export * from "./listTopRecommendationsParams";
+export * from "./personalizedRecommendations";
+export * from "./property";
+export * from "./propertyStatus";
+export * from "./recommendation";
+export * from "./recommendationDifficulty";
+export * from "./statusCount";
+export * from "./updatePropertyInput";
+export * from "./updatePropertyInputStatus";
+export * from "./updateRecommendationInput";
+export * from "./updateRecommendationInputDifficulty";

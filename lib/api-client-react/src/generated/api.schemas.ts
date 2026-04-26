@@ -8,3 +8,196 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type RecommendationDifficulty =
+  (typeof RecommendationDifficulty)[keyof typeof RecommendationDifficulty];
+
+export const RecommendationDifficulty = {
+  easy: "easy",
+  moderate: "moderate",
+  advanced: "advanced",
+} as const;
+
+export interface Recommendation {
+  id: number;
+  title: string;
+  category: string;
+  shortDescription: string;
+  description: string;
+  costMin: number;
+  costMax: number;
+  valueUpliftPercent: number;
+  difficulty: RecommendationDifficulty;
+  timeWeeks: number;
+  propertyTypes: string[];
+  roiScore: number;
+  /** @nullable */
+  imageUrl?: string | null;
+  isFeatured: boolean;
+  createdAt: string;
+}
+
+export type CreateRecommendationInputDifficulty =
+  (typeof CreateRecommendationInputDifficulty)[keyof typeof CreateRecommendationInputDifficulty];
+
+export const CreateRecommendationInputDifficulty = {
+  easy: "easy",
+  moderate: "moderate",
+  advanced: "advanced",
+} as const;
+
+export interface CreateRecommendationInput {
+  title: string;
+  category: string;
+  shortDescription: string;
+  description: string;
+  costMin: number;
+  costMax: number;
+  valueUpliftPercent: number;
+  difficulty: CreateRecommendationInputDifficulty;
+  timeWeeks: number;
+  propertyTypes: string[];
+  roiScore: number;
+  /** @nullable */
+  imageUrl?: string | null;
+  isFeatured?: boolean;
+}
+
+export type UpdateRecommendationInputDifficulty =
+  (typeof UpdateRecommendationInputDifficulty)[keyof typeof UpdateRecommendationInputDifficulty];
+
+export const UpdateRecommendationInputDifficulty = {
+  easy: "easy",
+  moderate: "moderate",
+  advanced: "advanced",
+} as const;
+
+export interface UpdateRecommendationInput {
+  title?: string;
+  category?: string;
+  shortDescription?: string;
+  description?: string;
+  costMin?: number;
+  costMax?: number;
+  valueUpliftPercent?: number;
+  difficulty?: UpdateRecommendationInputDifficulty;
+  timeWeeks?: number;
+  propertyTypes?: string[];
+  roiScore?: number;
+  /** @nullable */
+  imageUrl?: string | null;
+  isFeatured?: boolean;
+}
+
+export type PropertyStatus =
+  (typeof PropertyStatus)[keyof typeof PropertyStatus];
+
+export const PropertyStatus = {
+  new: "new",
+  in_review: "in_review",
+  completed: "completed",
+} as const;
+
+export interface Property {
+  id: number;
+  ownerName: string;
+  contactEmail: string;
+  city: string;
+  locality: string;
+  propertyType: string;
+  bhkConfig: string;
+  carpetAreaSqft: number;
+  ageYears: number;
+  currentValueLakhs: number;
+  renovationBudgetLakhs: number;
+  primaryGoal: string;
+  /** @nullable */
+  notes?: string | null;
+  status: PropertyStatus;
+  createdAt: string;
+}
+
+export interface CreatePropertyInput {
+  ownerName: string;
+  contactEmail: string;
+  city: string;
+  locality: string;
+  propertyType: string;
+  bhkConfig: string;
+  carpetAreaSqft: number;
+  ageYears: number;
+  currentValueLakhs: number;
+  renovationBudgetLakhs: number;
+  primaryGoal: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export type UpdatePropertyInputStatus =
+  (typeof UpdatePropertyInputStatus)[keyof typeof UpdatePropertyInputStatus];
+
+export const UpdatePropertyInputStatus = {
+  new: "new",
+  in_review: "in_review",
+  completed: "completed",
+} as const;
+
+export interface UpdatePropertyInput {
+  status?: UpdatePropertyInputStatus;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface CategoryCount {
+  category: string;
+  count: number;
+  averageRoi: number;
+}
+
+export interface PersonalizedRecommendations {
+  property: Property;
+  recommendations: Recommendation[];
+  estimatedTotalCostLakhs: number;
+  estimatedValueUpliftLakhs: number;
+  estimatedNewValueLakhs: number;
+}
+
+export interface CityCount {
+  city: string;
+  count: number;
+}
+
+export interface StatusCount {
+  status: string;
+  count: number;
+}
+
+export interface DashboardSummary {
+  totalProperties: number;
+  totalRecommendations: number;
+  averageBudgetLakhs: number;
+  averageValueUpliftPercent: number;
+  propertiesByCity: CityCount[];
+  propertiesByStatus: StatusCount[];
+}
+
+export type ListRecommendationsParams = {
+  category?: string;
+  maxBudget?: number;
+};
+
+export type ListTopRecommendationsParams = {
+  limit?: number;
+};
+
+export type ListPropertiesParams = {
+  status?: string;
+};
+
+export type ListRecentPropertiesParams = {
+  limit?: number;
+};
